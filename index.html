@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Evaluación de estado de salud</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..700&family=Inter:wght@400;500;600&display=swap');
+:root{
+  --ink:#11302E; --bg:#E9F0ED; --card:#fff; --teal:#167D6E; --teal-12:#E2EFEB;
+  --amber:#CF8438; --amber-12:#F6EBDB; --muted:#56635F; --line:#D6E1DD;
+  --green:#2E8B57; --greenb:#E2F0E8; --amb:#B07414; --ambb:#F5E9D2; --red:#BC4838; --redb:#F6E1DD;
+  --fd:'Bricolage Grotesque',ui-sans-serif,system-ui,sans-serif;
+  --fb:'Inter',ui-sans-serif,system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--fb);color:var(--ink);background:var(--bg);min-height:100vh;
+  padding:26px 16px 72px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.shell{max-width:680px;margin:0 auto}
+.brandbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.brand{font-family:var(--fd);font-weight:600;letter-spacing:.02em;font-size:14px;color:var(--teal);text-transform:uppercase}
+.privchip{display:inline-flex;align-items:center;gap:6px;background:var(--teal-12);color:var(--teal);
+  font-size:12px;font-weight:600;padding:6px 11px;border-radius:999px}
+.progress{height:7px;background:#d7e2de;border-radius:999px;overflow:hidden;margin-bottom:20px}
+.progress > i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--amber));
+  border-radius:999px;transition:width .45s cubic-bezier(.4,0,.2,1)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px 26px;
+  box-shadow:0 1px 2px rgba(17,48,46,.04),0 14px 34px -22px rgba(17,48,46,.28);animation:fadeUp .4s cubic-bezier(.2,.7,.2,1) both}
+@media(max-width:540px){.card{padding:22px 18px;border-radius:16px}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.eyebrow{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:600;color:var(--teal);
+  text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px}
+.eyebrow .ico{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--teal-12)}
+.h1{font-family:var(--fd);font-weight:600;font-size:30px;line-height:1.12;letter-spacing:-.01em;margin:0 0 6px}
+.h2{font-family:var(--fd);font-weight:600;font-size:22px;line-height:1.15;margin:0 0 4px}
+.sub{color:var(--muted);font-size:15px;margin:0 0 18px}
+.lead{color:var(--muted);font-size:15.5px;margin:0 0 18px}
+.panel{border-left:3px solid var(--teal);background:var(--teal-12);border-radius:0 12px 12px 0;padding:13px 15px;margin-bottom:12px}
+.panel.alt{border-left-color:var(--amber);background:var(--amber-12)}
+.panel h4{margin:0 0 3px;font-size:14px;font-weight:600}
+.panel p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.45}
+.q{margin:0 0 18px}
+.q > label{display:block;font-weight:500;font-size:15.5px;margin-bottom:9px}
+.q .hint{display:block;font-weight:400;font-size:13px;color:var(--muted);margin-top:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{appearance:none;border:1.5px solid var(--line);background:#fff;color:var(--ink);font-family:inherit;
+  font-size:14.5px;font-weight:500;padding:9px 15px;border-radius:11px;cursor:pointer;
+  transition:border-color .15s,background .15s,transform .08s;display:inline-flex;align-items:center;gap:7px}
+.chip:hover{border-color:var(--teal)}
+.chip:active{transform:scale(.98)}
+.chip.on{border-color:var(--teal);background:var(--teal);color:#fff}
+.chip .dot{width:13px;height:13px;border-radius:50%;border:1.5px solid #c4d3ce}
+.chip.on .dot{border-color:#fff;background:#fff}
+.field{margin-bottom:16px}
+.field label{display:block;font-weight:500;font-size:14.5px;margin-bottom:6px}
+.input{width:100%;font-family:inherit;font-size:15.5px;color:var(--ink);background:#fff;
+  border:1.5px solid var(--line);border-radius:11px;padding:11px 13px;outline:none}
+.input:focus{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-12)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+@media(max-width:520px){.grid3{grid-template-columns:1fr}}
+.consent{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--line);border-radius:13px;
+  padding:14px;cursor:pointer;transition:border-color .15s,background .15s;margin-top:6px}
+.consent.on{border-color:var(--teal);background:var(--teal-12)}
+.box{flex:0 0 auto;width:24px;height:24px;border-radius:7px;border:1.8px solid #c4d3ce;background:#fff;
+  display:grid;place-items:center;margin-top:1px;color:#fff;transition:.15s}
+.consent.on .box{background:var(--teal);border-color:var(--teal)}
+.consent p{margin:0;font-size:14.5px}
+.consent small{color:var(--muted);font-size:12.5px}
+.toggle{display:inline-flex;align-items:center;gap:9px;font-size:14px;cursor:pointer;user-select:none;
+  background:#fff;border:1.5px solid var(--line);border-radius:11px;padding:9px 13px}
+.toggle .sw{width:38px;height:22px;border-radius:999px;background:#d3ddd9;position:relative;transition:.18s}
+.toggle .sw i{position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.18s}
+.toggle.on .sw{background:var(--teal)}
+.toggle.on .sw i{left:18px}
+.nav{display:flex;gap:10px;margin-top:26px;flex-wrap:wrap}
+.btn{appearance:none;font-family:inherit;font-weight:600;font-size:15px;border-radius:12px;padding:13px 20px;
+  cursor:pointer;border:1.5px solid transparent;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  transition:transform .08s,filter .15s,background .15s}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:var(--teal);color:#fff;flex:1;min-width:150px}
+.btn-primary:hover{filter:brightness(1.06)}
+.btn-primary:disabled{background:#aebfba;cursor:not-allowed;filter:none}
+.btn-ghost{background:#fff;border-color:var(--line);color:var(--ink)}
+.btn-ghost:hover{border-color:var(--teal);color:var(--teal)}
+.note{display:flex;gap:9px;font-size:13px;color:var(--muted);background:#fff;border:1px dashed var(--line);
+  border-radius:11px;padding:11px 13px;margin-top:12px;line-height:1.45}
+.note svg{flex:0 0 auto;margin-top:1px}
+.banner{display:flex;gap:10px;align-items:center;background:var(--amber-12);border:1px solid #ecd6b6;
+  border-radius:13px;padding:13px 15px;margin-bottom:16px;font-size:14px}
+.who{display:flex;gap:16px;flex-wrap:wrap;font-size:13.5px;color:var(--muted);margin:-6px 0 14px}
+.who b{color:var(--ink)}
+.scorehero{display:flex;gap:14px;align-items:center;border-radius:16px;padding:16px 18px;margin-bottom:12px}
+.scorehero .num{font-family:var(--fd);font-weight:700;font-size:34px;line-height:1}
+.rrow{display:flex;gap:13px;align-items:flex-start;padding:15px 0;border-top:1px solid var(--line)}
+.rrow .ic{flex:0 0 auto;width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:var(--teal-12);color:var(--teal)}
+.rrow h4{margin:0 0 2px;font-size:15.5px;font-weight:600}
+.rrow p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.45}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:999px;margin-top:6px}
+.pill.green{background:var(--greenb);color:var(--green)}
+.pill.amber{background:var(--ambb);color:var(--amb)}
+.pill.red{background:var(--redb);color:var(--red)}
+.deriv{background:var(--teal-12);border-radius:14px;padding:16px 18px;margin-top:18px}
+.deriv h4{margin:0 0 8px;font-size:14.5px;font-weight:600;color:var(--teal)}
+.deriv ul{margin:0;padding-left:18px}
+.deriv li{font-size:14px;margin-bottom:4px}
+.footnote{font-size:12px;color:var(--muted);text-align:center;margin-top:22px;line-height:1.5}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);opacity:0;
+  background:var(--ink);color:#fff;font-size:14px;font-weight:500;padding:12px 18px;border-radius:12px;
+  box-shadow:0 12px 30px -10px rgba(0,0,0,.4);transition:opacity .25s,transform .25s;z-index:50;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media (prefers-reduced-motion: reduce){.card{animation:none}.progress>i{transition:none}}
+@media print{body{background:#fff;padding:0}.nav,.brandbar,.progress{display:none}.card{box-shadow:none;border:none;animation:none}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="brandbar">
+    <span class="brand">OSTACC · ATACC</span>
+    <span class="privchip" id="privchip"></span>
+  </div>
+  <div class="progress"><i id="bar" style="width:0%"></i></div>
+  <div class="card" id="app"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= ÍCONOS ================= */
+var P={
+  shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>',
+  lock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  heart:'<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.29 1.51 4.04 3 5.5l7 7Z"/><path d="M3.2 12H9l1-2 2 4.5 2-7 1.4 4.5H21"/>',
+  drop:'<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5S12.5 5 12 2.5C11.5 5 10 7.9 8 9.5S5 13 5 15a7 7 0 0 0 7 7z"/>',
+  scale:'<path d="M12 3v18"/><path d="M4 7h16"/><path d="m7 7-3 6a3 3 0 0 0 6 0L7 7z"/><path d="m17 7-3 6a3 3 0 0 0 6 0l-3-6z"/><path d="M6 21h12"/>',
+  cig:'<path d="M18 12H2v4h16"/><path d="M22 12v4"/><path d="M18 12a2 2 0 0 1 0-4 2 2 0 0 0 0-4"/>',
+  brain:'<path d="M9.5 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 0V5a3 3 0 0 0-3-1z"/><path d="M14.5 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 0"/>',
+  steth:'<path d="M4 3v6a5 5 0 0 0 10 0V3"/><path d="M8 3H4"/><path d="M14 3h-4"/><path d="M9 14v2a5 5 0 0 0 10 0v-1"/><circle cx="20" cy="10" r="2"/>',
+  file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M11.5 12.6c.7-.7 1.8-.7 2.5 0 .7-.7 1.8-.7 2.5 0 .7.7.7 1.8 0 2.5L14 17.6l-2.5-2.5c-.7-.7-.7-1.8 0-2.5z"/>',
+  printer:'<path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>',
+  share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5 8.6 10.5"/>',
+  rot:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
+  cl:'<path d="m15 18-6-6 6-6"/>', cr:'<path d="m9 18 6-6-6-6"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>',
+  alert:'<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+  cc:'<path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m9 11 3 3L22 4"/>',
+  circle:'<circle cx="12" cy="12" r="10"/>',
+  linkI:'<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>'
+};
+function ic(n,s){s=s||18;return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+(P[n]||'')+'</svg>';}
+
+/* ================= ESTADO ================= */
+var S={
+  step:'intro', review:false, consent:false,
+  id:{dni:'',fechaNac:'',sexo:''},
+  hta:{told:'',meds:'',fam:'',inactive:'',salt:'',alcSmoke:'',sys:'',dia:''},
+  dia:{fam:'',gest:'',peso:'',talla:''},
+  obes:{subio:'',comidas:'',ultra:'',actividad:''},
+  tox:{tabaco:'',cig:'',alcFreq:'',binge:'',sust:''},
+  toco:{na:false,ciclos:'',metodo:'',pap:'',mamo:''},
+  its:{dx:'',preserv:'',testVIH:'',hepB:'',vph:'',sintomas:''},
+  cog:{memoria:'',olvidos:'',funcional:'',desor:'',familiar:''}
+};
+var YN=[['si','Sí'],['no','No']];
+var YNS=[['si','Sí'],['no','No'],['ns','No sé']];
+
+function edad(f){ if(!f)return null; var d=new Date(f); if(isNaN(d))return null;
+  var h=new Date(),e=h.getFullYear()-d.getFullYear(),m=h.getMonth()-d.getMonth();
+  if(m<0||(m===0&&h.getDate()<d.getDate()))e--; return (e>=0&&e<130)?e:null; }
+function sexoLabel(v){return {mujer:'Mujer',varon:'Varón',otro:'Otro',na:'Prefiere no decir'}[v]||'—';}
+
+function steps(){
+  var s=['intro','hta','diabetes','obesidad','toxicos'];
+  if(S.id.sexo!=='varon') s.push('toco');
+  s.push('its');
+  var e=edad(S.id.fechaNac); if(e!=null&&e>=60) s.push('cognitivo');
+  s.push('resultados'); return s;
+}
+function introOk(){return S.consent && S.id.dni.trim() && S.id.fechaNac && S.id.sexo;}
+
+/* ================= CÁLCULO ================= */
+function results(){
+  var peso=parseFloat(S.dia.peso),talla=parseFloat(S.dia.talla);
+  var imc=(peso>0&&talla>0)?peso/Math.pow(talla/100,2):null;
+  var e=edad(S.id.fechaNac);
+  var agePts=e==null?0:e<40?0:e<50?1:e<60?2:3;
+  var sexPts=S.id.sexo==='varon'?1:0;
+  var gestPts=(S.id.sexo==='mujer'&&S.dia.gest==='si')?1:0;
+  var famPts=S.dia.fam==='si'?1:0;
+  var htaPts=S.hta.told==='si'?1:0;
+  var actPts=S.hta.inactive==='si'?1:0;
+  var bmiPts=imc==null?0:imc<25?0:imc<30?1:imc<40?2:3;
+  var dScore=agePts+sexPts+gestPts+famPts+htaPts+actPts+bmiPts;
+  var dLevel=dScore>=5?'elevado':'bajo';
+
+  var hLevel;
+  if(S.hta.told==='si'||S.hta.meds==='si') hLevel='control';
+  else{
+    var f=['fam','inactive','salt','alcSmoke'].filter(function(k){return S.hta[k]==='si';}).length;
+    if(imc!=null&&imc>=25) f++;
+    var sys=parseFloat(S.hta.sys),dpr=parseFloat(S.hta.dia);
+    hLevel=(f>=2||sys>=130||dpr>=80)?'evaluar':'bajo';
+  }
+
+  var oLevel='na',imcCat='—';
+  if(imc!=null){ if(imc<18.5){imcCat='Bajo peso';oLevel='info';}
+    else if(imc<25){imcCat='Normal';oLevel='normal';}
+    else if(imc<30){imcCat='Sobrepeso';oLevel='evaluar';}
+    else{imcCat='Obesidad';oLevel='elevado';} }
+
+  var txFlags=[];
+  if(S.tox.tabaco==='actual') txFlags.push('Tabaquismo activo');
+  if(S.tox.binge==='si'||S.tox.alcFreq==='2-4sem') txFlags.push('Consumo de alcohol de riesgo');
+  if(S.tox.sust==='actual') txFlags.push('Consumo de sustancias');
+  var tLevel=txFlags.length?'info':'ok';
+
+  var gnLevel='na',gnFlags=[];
+  if(S.id.sexo!=='varon'&&!S.toco.na){
+    if(S.toco.pap==='mas3'||S.toco.pap==='nunca') gnFlags.push('PAP/Papanicolaou pendiente');
+    if(S.toco.mamo==='mas2'||S.toco.mamo==='nunca') gnFlags.push('Mamografía a evaluar');
+    gnLevel=gnFlags.length?'info':'ok';
+  }
+
+  var iFlags=[];
+  if(S.its.sintomas==='si') iFlags.push('Síntomas actuales');
+  if(S.its.hepB==='no'||S.its.vph==='no') iFlags.push('Vacunación incompleta');
+  var iLevel=S.its.sintomas==='si'?'evaluar':(iFlags.length?'info':'ok');
+
+  var cLevel='na',cCount=0;
+  if(e!=null&&e>=60){ cCount=['memoria','olvidos','funcional','desor','familiar'].filter(function(k){return S.cog[k]==='si';}).length;
+    cLevel=cCount>=2?'evaluar':'bajo'; }
+
+  var der=[];function add(x){if(der.indexOf(x)<0)der.push(x);}
+  if(hLevel!=='bajo') add('Clínica médica / cardiología — control de presión arterial');
+  if(dLevel==='elevado') add('Laboratorio (glucemia en ayunas o HbA1c)');
+  if(oLevel==='elevado'||oLevel==='evaluar') add('Nutrición');
+  if(txFlags.length) add('Programa de cesación / consumo problemático');
+  if(gnFlags.length) add('Ginecología (PAP / mamografía)');
+  if(iLevel==='evaluar') add('Testeo de ITS / infectología');
+  if(cLevel==='evaluar') add('Evaluación cognitiva (clínica / neurología)');
+
+  return {imc:imc,imcCat:imcCat,dScore:dScore,dIncompleto:imc==null,dLevel:dLevel,hLevel:hLevel,
+    oLevel:oLevel,tLevel:tLevel,txFlags:txFlags,gnLevel:gnLevel,gnFlags:gnFlags,iLevel:iLevel,iFlags:iFlags,
+    cLevel:cLevel,cCount:cCount,der:der,edad:e};
+}
+
+/* ================= RENDER HELPERS ================= */
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function chips(g,k,opts){
+  var v=S[g][k];
+  return '<div class="chips">'+opts.map(function(o){
+    var on=v===o[0];
+    return '<button type="button" class="chip'+(on?' on':'')+'" data-chip data-g="'+g+'" data-k="'+k+'" data-v="'+o[0]+'"><span class="dot"></span>'+esc(o[1])+'</button>';
+  }).join('')+'</div>';
+}
+function Q(label,hint,body){return '<div class="q"><label>'+esc(label)+(hint?'<span class="hint">'+esc(hint)+'</span>':'')+'</label>'+body+'</div>';}
+function head(icon,title,sub){
+  var st=steps(),n=st.indexOf(S.step),tot=st.length-2;
+  return '<div class="eyebrow"><span class="ico">'+ic(icon,16)+'</span> Sección '+n+' de '+tot+'</div>'+
+    '<h2 class="h2">'+esc(title)+'</h2>'+(sub?'<p class="sub">'+sub+'</p>':'');
+}
+function textIn(g,k,ph,mode){
+  return '<input class="input" data-in data-g="'+g+'" data-k="'+k+'" inputmode="'+(mode||'text')+'" placeholder="'+esc(ph)+'" value="'+esc(S[g][k])+'"/>';
+}
+
+/* ================= PANTALLAS ================= */
+function scrIntro(){
+  return ''+
+  '<h1 class="h1">Evaluación de estado de salud</h1>'+
+  '<p class="lead">Un cuestionario breve y confidencial para conocer tu estado de salud y orientarte hacia los controles que más te convienen.</p>'+
+  '<div class="panel"><h4>¿Por qué esta evaluación?</h4><p>La realiza OSTACC junto con ATACC. Con tus respuestas, el equipo de salud puede orientarte y acompañarte: controles, estudios o derivaciones.</p></div>'+
+  '<div class="panel alt"><h4>Tus respuestas son privadas</h4><p>Son de uso exclusivo del equipo de salud. Recursos Humanos de GEEX no tiene acceso y no se comparte con la empresa.</p></div>'+
+  '<div class="panel"><h4>Participación voluntaria</h4><p>Podés omitir cualquier pregunta que prefieras no responder.</p></div>'+
+  '<h2 class="h2" style="margin-top:22px">Identificación</h2><p class="sub">Solo necesitamos estos tres datos.</p>'+
+  '<div class="grid3">'+
+    '<div class="field"><label>DNI</label>'+textIn('id','dni','Sin puntos','numeric')+'</div>'+
+    '<div class="field"><label>Fecha de nacimiento</label><input class="input" type="date" data-in data-g="id" data-k="fechaNac" value="'+esc(S.id.fechaNac)+'"/></div>'+
+    '<div class="field"><label>Sexo</label><select class="input" data-in data-g="id" data-k="sexo">'+
+      ['<option value="">Elegí una opción</option>','<option value="mujer">Mujer</option>','<option value="varon">Varón</option>','<option value="otro">Otro</option>','<option value="na">Prefiero no decir</option>']
+      .map(function(o){var val=o.match(/value="([^"]*)"/)[1];return val===S.id.sexo?o.replace('>',' selected>'):o;}).join('')+
+    '</select></div>'+
+  '</div>'+
+  '<div class="consent'+(S.consent?' on':'')+'" data-consent><span class="box">'+(S.consent?ic('check',15):'')+'</span>'+
+    '<p>Leí y comprendí la información y acepto completar esta evaluación de forma voluntaria.<br>'+
+    '<small>Al marcar esta casilla dejás constancia de tu conformidad. La marca equivale a tu firma.</small></p></div>'+
+  '<div class="nav"><button class="btn btn-primary" id="cta" data-nav="next"'+(introOk()?'':' disabled')+'>Comenzar '+ic('cr')+'</button></div>'+
+  (introOk()?'':'<div class="note">'+ic('lock',15)+'<span>Completá DNI, fecha de nacimiento, sexo y aceptá la casilla para continuar.</span></div>');
+}
+function scrHta(){
+  return head('heart','Riesgo de hipertensión arterial','El control definitivo se hace midiendo la presión. Acá relevamos factores de riesgo.')+
+  Q('¿Alguna vez un profesional te dijo que tenías la presión alta?','',chips('hta','told',YNS))+
+  Q('¿Tomás medicación para la presión arterial?','',chips('hta','meds',YN))+
+  Q('¿Tenés padre, madre o hermano/a con hipertensión?','',chips('hta','fam',YNS))+
+  Q('¿Hacés menos de 150 minutos de actividad física por semana?','',chips('hta','inactive',YN))+
+  Q('¿Comés alimentos muy salados o agregás sal habitualmente?','',chips('hta','salt',YN))+
+  Q('¿Consumís alcohol en exceso o fumás?','',chips('hta','alcSmoke',YN))+
+  Q('Última presión conocida (opcional)','Si la recordás. Ej.: 120 / 80',
+    '<div class="grid2">'+textIn('hta','sys','Sistólica (máx.)','numeric')+textIn('hta','dia','Diastólica (mín.)','numeric')+'</div>');
+}
+function scrDia(){
+  var r=results();
+  var hint=r.imc!=null?('IMC '+r.imc.toFixed(1)+' · '+r.imcCat):'Cargá peso y talla para calcular el IMC';
+  var e=edad(S.id.fechaNac);
+  return head('drop','Riesgo de diabetes tipo 2','Test de riesgo ADA–CDC. Edad, sexo y otros datos ya cargados se completan solos.')+
+  Q('¿Tenés madre, padre o hermano/a con diabetes?','',chips('dia','fam',YN))+
+  (S.id.sexo==='mujer'?Q('¿Tuviste diabetes durante un embarazo?','',chips('dia','gest',YN)):'')+
+  Q('Peso y talla','<span id="imcHint">'+hint+'</span>','<div class="grid2">'+textIn('dia','peso','Peso (kg)','decimal')+textIn('dia','talla','Talla (cm)','decimal')+'</div>')+
+  '<div class="note">'+ic('check',15)+'<span>Edad ('+(e==null?'—':e+' años')+'), sexo, actividad física y antecedente de presión alta se toman de tus respuestas anteriores para calcular el puntaje.</span></div>';
+}
+function scrObes(){
+  var r=results();
+  return head('scale','Peso y hábitos',r.imc!=null?('Tu IMC es '+r.imc.toFixed(1)+' ('+r.imcCat+').'):'Cargá peso y talla en la sección anterior para ver tu IMC.')+
+  Q('¿Aumentaste de peso de forma importante en el último año?','',chips('obes','subio',YN))+
+  Q('¿Cuántas comidas principales hacés por día?','',chips('obes','comidas',[['12','1–2'],['34','3–4'],['5','Más de 4']]))+
+  Q('¿Con qué frecuencia consumís gaseosas, frituras o ultraprocesados?','',chips('obes','ultra',[['rara','Rara vez'],['aveces','A veces'],['diario','A diario']]))+
+  Q('¿Hacés actividad física con regularidad?','',chips('obes','actividad',[['no','No'],['12','1–2 veces/sem'],['3','3 o más/sem']]));
+}
+function scrTox(){
+  return head('cig','Antecedentes tóxicos','Tabaco, alcohol y otras sustancias.')+
+  Q('¿Fumás o fumaste tabaco?','',chips('tox','tabaco',[['nunca','Nunca'],['ex','Ex fumador/a'],['actual','Fumo actualmente']]))+
+  (S.tox.tabaco==='actual'?Q('¿Cuántos cigarrillos por día, aproximadamente?','',chips('tox','cig',[['menos10','Menos de 10'],['10-20','10–20'],['mas20','Más de 20']])):'')+
+  Q('¿Con qué frecuencia tomás alcohol?','',chips('tox','alcFreq',[['nunca','Nunca'],['mes','1/mes o menos'],['sem','Semanal'],['2-4sem','2–4 veces/sem']]))+
+  Q('¿Tomás 6 o más tragos en una misma ocasión alguna vez?','',chips('tox','binge',YN))+
+  Q('¿Consumís o consumiste otras sustancias?','',chips('tox','sust',[['no','No'],['pasado','En el pasado'],['actual','Actualmente']]));
+}
+function scrToco(){
+  var body=head('file','Antecedentes tocoginecológicos','Para personas con capacidad gestante.')+
+  '<div class="toggle'+(S.toco.na?' on':'')+'" data-toggle data-g="toco" data-k="na"><span class="sw"><i></i></span> Esta sección no me corresponde</div>';
+  if(!S.toco.na){
+    body+='<div style="margin-top:14px">'+
+    Q('¿Tus ciclos son regulares?','',chips('toco','ciclos',[['si','Sí'],['no','No'],['meno','Menopausia']]))+
+    Q('¿Usás algún método anticonceptivo?','',chips('toco','metodo',YN))+
+    Q('¿Cuándo fue tu último PAP / Papanicolaou?','',chips('toco','pap',[['1','< 1 año'],['1-3','1–3 años'],['mas3','> 3 años'],['nunca','Nunca']]))+
+    Q('¿Cuándo fue tu última mamografía?','',chips('toco','mamo',[['1','< 1 año'],['1-2','1–2 años'],['mas2','> 2 años'],['nunca','Nunca / N/C']]))+
+    '</div>';
+  }
+  return body;
+}
+function scrIts(){
+  return head('steth','Infecciones de transmisión sexual','Sección sensible y confidencial. Responder es opcional.')+
+  Q('¿Alguna vez te diagnosticaron una ITS?','',chips('its','dx',[['si','Sí'],['no','No'],['pnr','Prefiero no decir']]))+
+  Q('¿Usás preservativo en tus relaciones sexuales?','',chips('its','preserv',[['siempre','Siempre'],['aveces','A veces'],['nunca','Nunca']]))+
+  Q('¿Te hiciste alguna vez un test de VIH?','',chips('its','testVIH',YN))+
+  Q('¿Recibiste la vacuna contra la hepatitis B?','',chips('its','hepB',YNS))+
+  Q('¿Recibiste la vacuna contra el VPH (HPV)?','',chips('its','vph',YNS))+
+  Q('¿Tenés algún síntoma actual (flujo, lesiones, ardor)?','',chips('its','sintomas',YN));
+}
+function scrCog(){
+  return head('brain','Memoria y cognición','Solo para personas de 60 años o más.')+
+  Q('¿Sentís que tu memoria empeoró en el último tiempo?','',chips('cog','memoria',YNS))+
+  Q('¿Olvidás con frecuencia citas, nombres o dónde dejaste las cosas?','',chips('cog','olvidos',YN))+
+  Q('¿Tuviste dificultades para manejar dinero, medicación o trámites?','',chips('cog','funcional',YN))+
+  Q('¿Te desorientaste en lugares conocidos?','',chips('cog','desor',YN))+
+  Q('¿Algún familiar notó cambios en tu memoria o conducta?','',chips('cog','familiar',YN))+
+  '<div class="note">'+ic('alert',15)+'<span>Si surgen respuestas afirmativas, el equipo de salud puede aplicar un test breve (Mini-Cog / MMSE).</span></div>';
+}
+function pill(l){
+  var m={bajo:['green','Riesgo bajo'],normal:['green','En rango'],evaluar:['amber','A evaluar'],
+    control:['red','Control indicado'],elevado:['red','Riesgo elevado'],info:['amber','Revisar'],
+    ok:['green','Sin alertas'],na:['green','No corresponde']};
+  var a=m[l]||['amber','Revisar'],icn=a[0]==='green'?'cc':a[0]==='red'?'alert':'circle';
+  return '<span class="pill '+a[0]+'">'+ic(icn,13)+' '+a[1]+'</span>';
+}
+function htaMsg(l){return l==='control'?'Ya tenés diagnóstico o tratamiento: seguí los controles con tu médico/a.':l==='evaluar'?'Presentás factores de riesgo: conviene medir y controlar la presión.':'Sin factores de riesgo destacados. Controlá la presión periódicamente.';}
+function diaMsg(l){return l==='elevado'?'Riesgo elevado: se sugiere control de glucemia.':'Riesgo bajo según el cuestionario.';}
+function row(icon,t,lv,p){return '<div class="rrow"><span class="ic">'+ic(icon,19)+'</span><div style="flex:1"><h4>'+esc(t)+'</h4><p>'+esc(p)+'</p>'+pill(lv)+'</div></div>';}
+function scrRes(){
+  var r=results(),e=r.edad;
+  var heroBg=r.dLevel==='elevado'?'var(--redb)':'var(--greenb)';
+  var heroNum=r.dLevel==='elevado'?'var(--red)':'var(--green)';
+  var out='';
+  if(S.review) out+='<div class="banner">'+ic('shield',18)+'<span>Resultado compartido para revisión del equipo de salud.</span></div>';
+  out+='<div class="eyebrow"><span class="ico">'+ic('file',16)+'</span> Resumen</div><h2 class="h2">'+(S.review?'Evaluación del afiliado':'Tu orientación de salud')+'</h2>';
+  out+='<p class="sub">Tamizaje orientativo, no diagnóstico. El equipo de salud revisará las respuestas.</p>';
+  out+='<div class="who"><span>DNI: <b>'+esc(S.id.dni||'—')+'</b></span><span>Edad: <b>'+(e==null?'—':e)+'</b></span><span>Sexo: <b>'+esc(sexoLabel(S.id.sexo))+'</b></span></div>';
+  out+='<div class="scorehero" style="background:'+heroBg+'"><div class="num" style="color:'+heroNum+'">'+r.dScore+'</div>'+
+    '<div><strong style="font-size:15px">Puntaje de riesgo de diabetes (ADA–CDC)</strong>'+
+    '<div style="font-size:13.5px;color:var(--muted);margin-top:2px">'+(r.dLevel==='elevado'?'5 o más: riesgo elevado. Se sugiere glucemia en ayunas o HbA1c.':'Menos de 5: riesgo bajo. Mantené controles habituales.')+'</div></div></div>';
+  out+=row('heart','Hipertensión arterial',r.hLevel,htaMsg(r.hLevel));
+  out+=row('drop','Diabetes tipo 2',r.dLevel,(r.dIncompleto?'Cargá peso y talla para un puntaje completo. ':'')+diaMsg(r.dLevel));
+  out+=row('scale','Peso (IMC)',r.oLevel,r.imc!=null?('IMC '+r.imc.toFixed(1)+' — '+r.imcCat+'.'):'Sin datos de peso/talla.');
+  out+=row('cig','Antecedentes tóxicos',r.tLevel,r.txFlags.length?r.txFlags.join(' · '):'Sin alertas relevantes.');
+  if(S.id.sexo!=='varon') out+=row('file','Tocoginecológico',r.gnLevel,S.toco.na?'No corresponde.':(r.gnFlags.length?r.gnFlags.join(' · '):'Controles al día.'));
+  out+=row('steth','ITS',r.iLevel,r.iFlags.length?r.iFlags.join(' · '):'Sin alertas.');
+  if(e!=null&&e>=60) out+=row('brain','Memoria y cognición',r.cLevel,r.cCount>=2?'Conviene una evaluación cognitiva.':'Sin señales de alarma.');
+  if(r.der.length) out+='<div class="deriv"><h4>Derivaciones y estudios sugeridos</h4><ul>'+r.der.map(function(d){return '<li>'+esc(d)+'</li>';}).join('')+'</ul></div>';
+
+  if(S.review){
+    out+='<div class="nav"><button class="btn btn-ghost" data-act="print">'+ic('printer',17)+' Imprimir / PDF</button>'+
+      '<button class="btn btn-primary" data-act="new">'+ic('rot',17)+' Nueva evaluación</button></div>';
+  }else{
+    out+='<div class="nav"><button class="btn btn-primary" data-act="link">'+ic('linkI',17)+' Enviar al equipo de salud</button></div>'+
+      '<div class="nav" style="margin-top:10px"><button class="btn btn-ghost" data-act="print">'+ic('printer',17)+' Imprimir / PDF</button>'+
+      '<button class="btn btn-ghost" data-act="new">'+ic('rot',17)+' Reiniciar</button></div>'+
+      '<div class="note">'+ic('lock',15)+'<span>“Enviar al equipo de salud” genera un enlace con tus respuestas para que lo abra un profesional. Contiene datos personales: compartilo solo con OSTACC.</span></div>';
+  }
+  out+='<p class="footnote">'+ic('lock',12)+' Información confidencial de OSTACC y ATACC. No se comparte con la empresa.</p>';
+  return out;
+}
+
+/* ================= NAV / RENDER ================= */
+var SCR={intro:scrIntro,hta:scrHta,diabetes:scrDia,obesidad:scrObes,toxicos:scrTox,toco:scrToco,its:scrIts,cognitivo:scrCog,resultados:scrRes};
+function go(dir){var st=steps(),i=st.indexOf(S.step),n=i+dir; if(n>=0&&n<st.length){S.step=st[n]; render(); window.scrollTo({top:0,behavior:'smooth'});}}
+function render(){
+  var app=document.getElementById('app');
+  var html=(SCR[S.step]||scrIntro)();
+  if(S.step!=='intro'&&S.step!=='resultados'){
+    html+='<div class="nav"><button class="btn btn-ghost" data-nav="prev">'+ic('cl')+' Atrás</button>'+
+      '<button class="btn btn-primary" data-nav="next">Continuar '+ic('cr')+'</button></div>';
+  }
+  app.innerHTML=html;
+  var st=steps(),i=Math.max(0,st.indexOf(S.step));
+  var pct=S.step==='resultados'?100:Math.round(i/(st.length-1)*100);
+  document.getElementById('bar').style.width=pct+'%';
+  document.getElementById('privchip').innerHTML=ic('shield',14)+' Confidencial';
+}
+function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(function(){t.classList.remove('show');},2600);}
+
+function makeLink(){
+  var payload={id:S.id,hta:S.hta,dia:S.dia,obes:S.obes,tox:S.tox,toco:S.toco,its:S.its,cog:S.cog};
+  var b64=btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+  var url=location.origin+location.pathname+'#r='+b64;
+  if(navigator.share){ navigator.share({title:'Evaluación de estado de salud',text:'Resultado de la evaluación para el equipo de salud.',url:url}).catch(function(){}); }
+  else if(navigator.clipboard){ navigator.clipboard.writeText(url).then(function(){toast('Enlace copiado al portapapeles');},function(){prompt('Copiá este enlace:',url);}); }
+  else { prompt('Copiá este enlace:',url); }
+  location.hash='r='+b64;
+}
+
+/* delegación de eventos */
+var app=document.getElementById('app');
+app.addEventListener('click',function(e){
+  var chip=e.target.closest('[data-chip]');
+  if(chip){S[chip.dataset.g][chip.dataset.k]=chip.dataset.v; render(); return;}
+  var tg=e.target.closest('[data-toggle]');
+  if(tg){S[tg.dataset.g][tg.dataset.k]=!S[tg.dataset.g][tg.dataset.k]; render(); return;}
+  if(e.target.closest('[data-consent]')){S.consent=!S.consent; render(); return;}
+  var nav=e.target.closest('[data-nav]');
+  if(nav){ if(nav.dataset.nav==='next'){ if(S.step==='intro'&&!introOk())return; go(1);} else go(-1); return;}
+  var act=e.target.closest('[data-act]');
+  if(act){ var a=act.dataset.act;
+    if(a==='print') window.print();
+    else if(a==='link') makeLink();
+    else if(a==='new'){ location.hash=''; reset(); }
+    return;
+  }
+});
+app.addEventListener('input',function(e){
+  var el=e.target.closest('[data-in]'); if(!el)return;
+  var g=el.dataset.g,k=el.dataset.k,val=el.value;
+  if(k==='dni') val=val.replace(/[^\d]/g,'');
+  if(g==='dia'||k==='sys'||k==='dia') val=val.replace(/[^\d.]/g,'');
+  S[g][k]=val;
+  if(el.value!==val) el.value=val;
+  if(g==='id'){ var cta=document.getElementById('cta'); if(cta) cta.disabled=!introOk(); }
+  if(g==='dia'&&(k==='peso'||k==='talla')){ var h=document.getElementById('imcHint'); if(h){var r=results(); h.textContent=r.imc!=null?('IMC '+r.imc.toFixed(1)+' · '+r.imcCat):'Cargá peso y talla para calcular el IMC';} }
+});
+app.addEventListener('change',function(e){
+  var el=e.target.closest('[data-in]'); if(!el)return;
+  if(el.dataset.k==='sexo'||el.type==='date'){ S[el.dataset.g][el.dataset.k]=el.value; render(); }
+});
+
+function reset(){
+  S={step:'intro',review:false,consent:false,
+    id:{dni:'',fechaNac:'',sexo:''},
+    hta:{told:'',meds:'',fam:'',inactive:'',salt:'',alcSmoke:'',sys:'',dia:''},
+    dia:{fam:'',gest:'',peso:'',talla:''},
+    obes:{subio:'',comidas:'',ultra:'',actividad:''},
+    tox:{tabaco:'',cig:'',alcFreq:'',binge:'',sust:''},
+    toco:{na:false,ciclos:'',metodo:'',pap:'',mamo:''},
+    its:{dx:'',preserv:'',testVIH:'',hepB:'',vph:'',sintomas:''},
+    cog:{memoria:'',olvidos:'',funcional:'',desor:'',familiar:''}};
+  render();
+}
+function loadFromHash(){
+  var m=location.hash.match(/r=([^&]+)/);
+  if(!m) return false;
+  try{
+    var data=JSON.parse(decodeURIComponent(escape(atob(m[1]))));
+    ['id','hta','dia','obes','tox','toco','its','cog'].forEach(function(g){ if(data[g]) S[g]=Object.assign(S[g],data[g]); });
+    S.review=true; S.step='resultados'; return true;
+  }catch(err){ return false; }
+}
+
+loadFromHash();
+render();
+</script>
+</body>
+</html>
