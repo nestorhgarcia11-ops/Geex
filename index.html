@@ -102,6 +102,18 @@ body{font-family:var(--fb);color:var(--ink);background:var(--bg);min-height:100v
 .deriv h4{margin:0 0 8px;font-size:14.5px;font-weight:600;color:var(--teal)}
 .deriv ul{margin:0;padding-left:18px} .deriv li{font-size:14px;margin-bottom:4px}
 .footnote{font-size:12px;color:var(--muted);text-align:center;margin-top:22px;line-height:1.5}
+.eyewrap{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
+@media(max-width:520px){.eyewrap{grid-template-columns:1fr}}
+.eyecard{border:1.5px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.eyecard h5{margin:0 0 8px;font-size:13.5px;font-weight:600}
+.eyeimg{min-height:150px;border-radius:10px;background:#eef3f1;display:grid;place-items:center;overflow:hidden;margin-bottom:8px;color:var(--muted);font-size:12.5px}
+.eyeimg img{width:100%;height:100%;max-height:220px;object-fit:contain;display:block}
+.eyebtns{display:flex;gap:8px;justify-content:center}
+.eyebtn{font-family:inherit;font-size:13px;font-weight:600;border-radius:9px;padding:8px 12px;cursor:pointer;border:1.5px solid var(--line);background:#fff;color:var(--teal)}
+.eyebtn:hover{border-color:var(--teal)}
+.eyebtn input{display:none}
+.eyetext{width:100%;font-family:inherit;font-size:14.5px;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:11px;padding:11px 13px;outline:none;resize:vertical;min-height:96px;margin-top:12px}
+.eyetext:focus{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-12)}
 .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);opacity:0;background:var(--ink);color:#fff;font-size:14px;font-weight:500;padding:12px 18px;border-radius:12px;box-shadow:0 12px 30px -10px rgba(0,0,0,.4);transition:opacity .25s,transform .25s;z-index:50;pointer-events:none}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 @media (prefers-reduced-motion: reduce){.card{animation:none}.progress>i{transition:none}}
@@ -151,7 +163,8 @@ function reset(){S={
  animo:{q1:'',q2:'',q3:'',q4:''},
  comes:{riesgo:[],protector:[]},
  its:{dx:'',preserv:'',testVIH:'',hepB:'',sintomas:''},
- cog:{memoria:'',olvidos:'',funcional:'',desor:'',familiar:''}
+ cog:{memoria:'',olvidos:'',funcional:'',desor:'',familiar:''},
+ ojos:{od:'',oi:'',texto:''}
 };}
 reset();
 var YN=[['si','Sí'],['no','No']];
@@ -510,6 +523,13 @@ function scrCog(){
 function pill(l){var m={bajo:['green','Riesgo bajo'],normal:['green','En rango'],evaluar:['amber','A evaluar'],control:['red','Control indicado'],elevado:['red','Riesgo elevado'],info:['amber','Revisar'],ok:['green','Sin alertas'],na:['green','No corresponde']};var a=m[l]||['amber','Revisar'],i=a[0]==='green'?'cc':a[0]==='red'?'alert':'circle';return '<span class="pill '+a[0]+'">'+ic(i,13)+' '+a[1]+'</span>';}
 function row(icon,t,lv,p){return '<div class="rrow"><span class="ic">'+ic(icon,19)+'</span><div style="flex:1"><h4>'+esc(t)+'</h4><p>'+esc(p)+'</p>'+pill(lv)+'</div></div>';}
 function htaMsg(l){return l==='control'?'Ya tenés diagnóstico o tratamiento: seguí los controles con tu médico/a.':l==='evaluar'?'Presentás factores de riesgo: conviene medir y controlar la presión.':'Sin factores de riesgo destacados. Controlá la presión periódicamente.';}
+function eyeCard(k,label){
+ var img=S.ojos[k];
+ var box=img?'<img src="'+img+'" alt="'+esc(label)+'"/>':'Sin imagen';
+ var quitar=img?'<button type="button" class="eyebtn" data-eyeremove="'+k+'">Quitar</button>':'';
+ return '<div class="eyecard"><h5>'+esc(label)+'</h5><div class="eyeimg">'+box+'</div>'+
+  '<div class="eyebtns"><label class="eyebtn">'+(img?'Cambiar':'Cargar imagen')+'<input type="file" accept="image/*" data-eye="'+k+'"/></label>'+quitar+'</div></div>';
+}
 function scrRes(){
  var r=results(),e=r.edad;
  var hb=r.dLevel==='elevado'?'var(--redb)':'var(--greenb)', hn=r.dLevel==='elevado'?'var(--red)':'var(--green)';
@@ -549,6 +569,10 @@ function scrRes(){
  out+=row('steth','ITS',S.its.sintomas==='si'?'evaluar':'ok',S.its.sintomas==='si'?'Síntomas actuales: conviene consultar.':'Sin alertas.');
  if(e!=null&&e>=60) out+=row('brain','Memoria y cognición',r.cLevel,r.cCount>=2?'Conviene una evaluación cognitiva.':'Sin señales de alarma.');
  if(r.der.length) out+='<div class="deriv"><h4>Derivaciones y estudios sugeridos</h4><ul>'+r.der.map(function(d){return '<li>'+esc(d)+'</li>';}).join('')+'</ul></div>';
+ out+='<div class="subdiv">Fondo de ojo (cámara no midriática)</div>';
+ out+='<p class="sub" style="margin-top:-6px">A completar por el equipo de salud.</p>';
+ out+='<div class="eyewrap">'+eyeCard('od','Ojo derecho (OD)')+eyeCard('oi','Ojo izquierdo (OI)')+'</div>';
+ out+='<textarea class="eyetext" data-eyetext placeholder="Interpretación del médico/a: por ejemplo, fondo de ojo normal; o retinopatía hipertensiva grado II, cruces AV, exudados, hemorragias, edema de papila, etc.">'+esc(S.ojos.texto)+'</textarea>';
  if(S.review){
   out+='<div class="nav"><button class="btn btn-ghost" data-act="print">'+ic('printer',17)+' Imprimir / PDF</button><button class="btn btn-ghost" data-act="json">'+ic('file',17)+' Datos (JSON)</button><button class="btn btn-primary" data-act="new">'+ic('rot',17)+' Nueva</button></div>';
  }else{
@@ -598,7 +622,8 @@ function downloadJSON(){
    mujerNivel:r.mLevel, mujerBanderas:r.mFlags,
    cognitivoNivel:r.cLevel, banderasRojas:r.redFlags, urgente:r.urgent,
    derivaciones:r.der
-  }
+  },
+  fondoOjo:{interpretacion:S.ojos.texto, ojoDerecho:(S.ojos.od||null), ojoIzquierdo:(S.ojos.oi||null)}
  };
  var blob=new Blob([JSON.stringify(pay,null,2)],{type:'application/json'});
  var url=URL.createObjectURL(blob);
@@ -610,6 +635,7 @@ function downloadJSON(){
 }
 var app=document.getElementById('app');
 app.addEventListener('click',function(e){
+ var er=e.target.closest('[data-eyeremove]'); if(er){ S.ojos[er.dataset.eyeremove]=''; render(); return; }
  var c=e.target.closest('[data-chip]'); if(c){S[c.dataset.g][c.dataset.k]=c.dataset.v;render();return;}
  var mu=e.target.closest('[data-multi]'); if(mu){var arr=S[mu.dataset.g][mu.dataset.k],v=mu.dataset.v,ix=arr.indexOf(v);if(ix>=0)arr.splice(ix,1);else arr.push(v);render();return;}
  var t=e.target.closest('[data-toggle]'); if(t){S[t.dataset.g][t.dataset.k]=!S[t.dataset.g][t.dataset.k];render();return;}
@@ -618,6 +644,7 @@ app.addEventListener('click',function(e){
  var a=e.target.closest('[data-act]'); if(a){var k=a.dataset.act;if(k==='print')window.print();else if(k==='link')makeLink();else if(k==='json')downloadJSON();else if(k==='new'){location.hash='';reset();render();}return;}
 });
 app.addEventListener('input',function(e){
+ var et=e.target.closest('[data-eyetext]'); if(et){ S.ojos.texto=et.value; return; }
  var el=e.target.closest('[data-in]'); if(!el)return; if(el.tagName==='SELECT')return;
  var g=el.dataset.g,k=el.dataset.k,val=el.value;
  if(k==='dni') val=val.replace(/[^\d]/g,'');
@@ -627,6 +654,10 @@ app.addEventListener('input',function(e){
  if(g==='med'){var h=document.getElementById('imcHint');if(h){var r=results();h.textContent=r.imc!=null?('IMC '+r.imc.toFixed(1)+' · '+r.imcCat):'Cargá peso y talla para calcular el IMC';}}
 });
 app.addEventListener('change',function(e){
+ var fe=e.target.closest('input[type=file][data-eye]');
+ if(fe){ var k=fe.dataset.eye, f=fe.files&&fe.files[0];
+  if(f){ var rd=new FileReader(); rd.onload=function(){ S.ojos[k]=rd.result; render(); }; rd.readAsDataURL(f); }
+  return; }
  var el=e.target.closest('[data-in]'); if(!el)return;
  S[el.dataset.g][el.dataset.k]=el.value;
  if(el.dataset.g==='id'){var cta=document.getElementById('cta');if(cta)cta.disabled=!introOk();}
